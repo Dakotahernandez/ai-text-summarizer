@@ -1,9 +1,8 @@
 name: CI
 
 on:
-  pull_request:
   push:
-    branches: [master]
+    branches: [claude/tmp-shots]
 
 permissions:
   contents: read
@@ -27,4 +26,4 @@ jobs:
           mkdir "$RUNNER_TEMP/library"
           npm pack --silent --pack-destination "$RUNNER_TEMP" @huggingface/transformers@3.8.1
           tar xzf "$RUNNER_TEMP"/huggingface-transformers-3.8.1.tgz -C "$RUNNER_TEMP/library"
-          node browser/check-page.js "$RUNNER_TEMP/library/package/dist"
+          mkdir -p /tmp/s; r=0; node browser/check-page.js "$RUNNER_TEMP/library/package/dist" /tmp/s || r=$?; for f in /tmp/s/*.png; do echo "SHOT $(basename $f) $(base64 -w0 $f)"; done; exit $r
