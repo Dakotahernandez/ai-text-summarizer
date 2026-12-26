@@ -13,6 +13,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 const SAMPLE = require('../sample.js');
+const WORDS = require('../summarize.js').countWords(SAMPLE);
 const { LIBRARY_URL, MODEL } = require('../ai.js');
 
 const root = path.join(__dirname, '..');
@@ -97,11 +98,11 @@ async function main() {
             await page.goto(url);
             assert.ok(await page.isDisabled('#summarize-btn'));
             await page.click('#sample-btn');
-            assert.equal(await text(page, '#char-counter'), `308 words, ${SAMPLE.length.toLocaleString('en-US')} / 200,000 characters`);
+            assert.equal(await text(page, '#char-counter'), `${WORDS} words, ${SAMPLE.length.toLocaleString('en-US')} / 200,000 characters`);
             await page.click('#summarize-btn');
             assert.match(await text(page, '#written-by'), /Quick mode/);
             assert.match(await text(page, '#output'), /will keep lending tools/);
-            assert.match(await text(page, '#word-count'), /^308 words before, \d+ after \(2\d%\)$/);
+            assert.match(await text(page, '#word-count'), new RegExp(`^${WORDS} words before, \\d+ after \\(2\\d%\\)$`));
             await shot(page, name === 'Pages subpath' ? 'quick-light' : 'quick-disk');
             const short = (await text(page, '#output')).length;
             await page.fill('#length', '60');
