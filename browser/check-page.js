@@ -97,7 +97,7 @@ async function main() {
             await page.goto(url);
             assert.ok(await page.isDisabled('#summarize-btn'));
             await page.click('#sample-btn');
-            assert.match(await text(page, '#char-counter'), /^308 words, 1,8\d\d \/ 200,000 characters$/);
+            assert.equal(await text(page, '#char-counter'), `308 words, ${SAMPLE.length.toLocaleString('en-US')} / 200,000 characters`);
             await page.click('#summarize-btn');
             assert.match(await text(page, '#written-by'), /Quick mode/);
             assert.match(await text(page, '#output'), /will keep lending tools/);

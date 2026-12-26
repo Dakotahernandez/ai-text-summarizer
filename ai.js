@@ -146,7 +146,8 @@ self.onmessage = async ({ data }) => {
 
     function startBlobWorker(source) {
         const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
-        const worker = new Worker(url, { type: 'module' });
+        // Not a module worker: Chrome refuses those on pages opened from disk.
+        const worker = new Worker(url);
         // Chrome needs the address until the worker has started.
         setTimeout(() => URL.revokeObjectURL(url), 60000);
         return worker;
