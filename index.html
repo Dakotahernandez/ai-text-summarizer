@@ -3,25 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shorten a text in your browser. Nothing you paste is uploaded.">
+    <!-- The browser itself blocks any connection except to the two sites the AI model is downloaded from. -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co blob:; img-src 'self' data:; media-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
     <title>AI Text Summarizer</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h2>AI Text Summarizer</h2>
+    <main class="container">
         <!-- Dark Mode Toggle Switch -->
         <div class="toggle-container">
             <label class="toggle-switch">
-                <input type="checkbox" id="theme-toggle" onchange="toggleTheme()">
+                <span>Dark mode</span>
+                <input type="checkbox" role="switch" id="theme-toggle">
                 <span class="slider"></span>
             </label>
-            <span id="theme-label">Light Mode</span>
         </div>
-        <textarea id="input-text" placeholder="Paste your text here..." oninput="updateCharacterCount()"></textarea>
-        <div id="char-counter">0 / 1000 characters</div>
-        <button id="summarize-btn" onclick="summarizeText()" disabled>Summarize</button>
-        <div id="output" class="output"></div>
-    </div>
+        <h1>AI Text Summarizer</h1>
+        <p class="lead">Your text stays in this browser in both modes. It is never uploaded.</p>
+
+        <label for="input-text">Your text</label>
+        <textarea id="input-text" placeholder="Paste your text here..." aria-describedby="char-counter"></textarea>
+        <div class="row under-text">
+            <div class="row">
+                <button type="button" class="small" id="file-btn">Open a .txt or .md file</button>
+                <input type="file" id="file-input" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+                <button type="button" class="small" id="sample-btn">Try a sample</button>
+                <button type="button" class="small" id="clear-btn">Clear</button>
+            </div>
+            <div id="char-counter"></div>
+        </div>
+
+        <fieldset>
+            <legend>How to summarize</legend>
+            <label class="choice">
+                <input type="radio" name="mode" value="quick" checked>
+                <span><strong>Quick</strong><br>Picks the key sentences and copies them unchanged. Instant, works offline.</span>
+            </label>
+            <label class="choice">
+                <input type="radio" name="mode" value="ai">
+                <span><strong>AI rewrite</strong><br>A small AI model writes the summary in its own words, on your device. Works best on English articles.</span>
+            </label>
+            <p id="ai-note" class="note" hidden>
+                The first use downloads about <strong>290 MB</strong> from cdn.jsdelivr.net and huggingface.co when you press the button.
+                Those requests fetch the model and do not contain your text. Your browser usually keeps it for next time.
+                It can take a while on a slow device, and may not fit on a phone with little memory.
+                AI summaries can get facts wrong, so check them against the original.
+            </p>
+        </fieldset>
+
+        <label for="length">Length: <output id="length-label" for="length"></output></label>
+        <input type="range" id="length" min="10" max="60" step="5" value="25">
+
+        <button id="summarize-btn" type="button" disabled>Summarize</button>
+
+        <div id="progress" hidden>
+            <progress id="progress-bar" aria-label="Model download"></progress>
+            <button type="button" class="small" id="cancel-btn">Cancel</button>
+        </div>
+        <p id="status" role="status"></p>
+        <p id="error" class="error" role="alert" hidden></p>
+
+        <section id="result" aria-labelledby="result-title" hidden>
+            <h2 id="result-title">Summary</h2>
+            <p id="written-by" class="note"></p>
+            <div id="output" class="output"></div>
+            <div class="row under-text">
+                <div class="row">
+                    <button type="button" class="small" id="copy-btn">Copy</button>
+                    <button type="button" class="small" id="download-btn">Download .txt</button>
+                </div>
+                <div id="word-count"></div>
+            </div>
+        </section>
+        <noscript><p class="error">This page needs JavaScript to summarize your text.</p></noscript>
+    </main>
+    <script src="summarize.js"></script>
+    <script src="ai.js"></script>
+    <script src="sample.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test
+      # The runner already has Chrome. The first package drives it. The second is the AI library
+      # the page loads from a CDN, unpacked so the test can serve it. No model is downloaded.
+      - name: Page tests in Chrome
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1.63.0
+          mkdir "$RUNNER_TEMP/library"
+          npm pack --silent --pack-destination "$RUNNER_TEMP" @huggingface/transformers@3.8.1
+          tar xzf "$RUNNER_TEMP"/huggingface-transformers-3.8.1.tgz -C "$RUNNER_TEMP/library"
+          node browser/check-page.js "$RUNNER_TEMP/library/package/dist"
